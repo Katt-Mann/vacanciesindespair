@@ -1,0 +1,297 @@
+"""One function per vacancy site. Each returns a list of Job dicts:
+
+    {source, id, title, company, location, url, posted (date or None), deadline (str or ""), scope}
+
+scope is "georgia" for Georgian boards and "remote" for remote boards (which then
+pass through the remote location filter).
+"""
+import html
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
+
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/120 Safari/537.36 vacancy-alert-bot (personal use)")
+
+
+def fetch(url, timeout=40):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def job(source, id_, title, company, location, url, posted, deadline="", scope="remote"):
+    return {"source": source, "id": str(id_), "title": strip_tags(title), "company": strip_tags(company),
+            "location": strip_tags(location), "url": url, "posted": posted, "deadline": deadline, "scope": scope}
+
+
+def _iso_date(s):
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00")).date()
+    except ValueError:
+        try:
+            return date.fromisoformat(str(s)[:10])
+        except ValueError:
+            return None
+
+
+def _epoch_date(v):
+    try:
+        return datetime.fromtimestamp(int(v), tz=timezone.utc).date()
+    except (TypeError, ValueError):
+        return None
+
+
+# ----------------------------------------------------------------------------- jobs.ge
+_MONTHS = {
+    "იანვარი": 1, "თებერვალი": 2, "მარტი": 3, "აპრილი": 4, "მაისი": 5, "ივნისი": 6,
+    "ივლისი": 7, "აგვისტო": 8, "სექტემბერი": 9, "ოქტომბერი": 10, "ნოემბერი": 11, "დეკემბერი": 12,
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+}
+
+
+def _jobsge_date(text, today):
+    """'09 დეკემბერი' -> date. The site omits the year; a published date is never in the future."""
+    m = re.match(r"(\d{1,2})\s+(\S+)", text.strip())
+    if not m or m.group(2).lower() not in _MONTHS:
+        return None
+    d = date(today.year, _MONTHS[m.group(2).lower()], int(m.group(1)))
+    if d > today:
+        d = date(today.year - 1, d.month, d.day)
+    return d
+
+
+_ROW = re.compile(r'<tr>\s*<td><button type="button" id="(\d+)".*?</tr>', re.S)
+
+
+def _jobsge_rows(page):
+    out = []
+    for m in _ROW.finditer(page):
+        row = m.group(0)
+        t = re.search(r'<a href="/\w+/\?view=jobs&(?:amp;)?id=\d+"[^>]*>(.*?)</a>', row, re.S)
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if not t or len(tds) < 6:
+            continue
+        out.append((m.group(1), strip_tags(t.group(1)), strip_tags(tds[3]), strip_tags(tds[4]), strip_tags(tds[5])))
+    return out
+
+
+def jobs_ge(cfg, today):
+    found = {}
+    for q in cfg["jobs_ge_queries"]:
+        for lang in ("ge", "en"):
+            seen_first = None
+            for page in range(1, 6):
+                url = "https://jobs.ge/%s/?page=%d&q=%s&cid=0&lid=0&jid=1" % (lang, page, urllib.parse.quote(q))
+                rows = _jobsge_rows(fetch(url))
+                if not rows or rows[0][0] == seen_first:
+                    break  # the site repeats page 1 when there is no next page
+                seen_first = seen_first or rows[0][0]
+                for id_, title, company, pub, deadline in rows:
+                    j = found.setdefault(id_, {"titles": [], "company": company, "pub": pub, "deadline": deadline})
+                    if title not in j["titles"]:
+                        j["titles"].append(title)
+                if len(rows) < 300:
+                    break
+    out = []
+    for id_, j in found.items():
+        out.append(job("jobs.ge", id_, " / ".join(j["titles"]), j["company"], "Georgia",
+                       "https://jobs.ge/en/?view=jobs&id=%s" % id_, _jobsge_date(j["pub"], today),
+                       j["deadline"], scope="georgia"))
+    return out
+
+
+# ----------------------------------------------------------------------------- hr.ge
+def hr_ge(cfg, today):
+    found = {}
+    for q in cfg["hr_ge_queries"]:
+        page = fetch("https://www.hr.ge/search-posting?q=" + urllib.parse.quote(q))
+        m = re.search(r'<script id="ng-state" type="application/json">(.*?)</script>', page, re.S)
+        if not m:
+            raise RuntimeError("hr.ge page layout changed (no embedded data)")
+        for block in json.loads(m.group(1)).values():
+            try:
+                items = block["b"]["data"]["announcements"]["items"]
+            except (KeyError, TypeError):
+                continue
+            for it in items:
+                id_ = it["announcementId"]
+                loc = ", ".join(it.get("locations") or []) or "Georgia"
+                if it.get("isWorkFromHome"):
+                    loc += " (remote)"
+                found[id_] = job("hr.ge", id_, it.get("title", ""), it.get("customerName") or "",
+                                 loc, "https://www.hr.ge/announcement/%s" % id_,
+                                 _iso_date(it.get("publishDate")), (it.get("deadlineDate") or "")[:10],
+                                 scope="georgia")
+    return list(found.values())
+
+
+# ----------------------------------------------------------------------------- remote boards
+def jobicy(cfg, today):
+    out = []
+    for industry in ("data-science", "business"):
+        data = json.loads(fetch("https://jobicy.com/api/v2/remote-jobs?count=100&industry=" + industry))
+        for j in data.get("jobs", []):
+            out.append(job("Jobicy", j["id"], j.get("jobTitle", ""), j.get("companyName", ""),
+                           j.get("jobGeo", ""), j["url"], _iso_date(j.get("pubDate"))))
+    return out
+
+
+def remote_ok(cfg, today):
+    data = json.loads(fetch("https://remoteok.com/api"))
+    out = []
+    for j in data:
+        if "position" not in j:
+            continue  # first element is the legal notice
+        out.append(job("Remote OK", j["id"], j["position"], j.get("company", ""),
+                       j.get("location", ""), j.get("url", ""), _iso_date(j.get("date"))))
+    return out
+
+
+def remotive(cfg, today):
+    out = []
+    for cat in ("data", "marketing", "finance-legal", "business"):
+        try:
+            data = json.loads(fetch("https://remotive.com/api/remote-jobs?category=" + cat))
+        except Exception:
+            continue
+        for j in data.get("jobs", []):
+            out.append(job("Remotive", j["id"], j.get("title", ""), j.get("company_name", ""),
+                           j.get("candidate_required_location", ""), j["url"],
+                           _iso_date(j.get("publication_date"))))
+    return out
+
+
+def himalayas(cfg, today):
+    out = []
+    for q in cfg["himalayas_queries"]:
+        for page in (1, 2):
+            url = "https://himalayas.app/jobs/api/search?sort=recent&q=%s&page=%d" % (urllib.parse.quote(q), page)
+            time.sleep(4)  # the API rate-limits bursts
+            jobs = json.loads(fetch(url)).get("jobs", [])
+            if not jobs:
+                break
+            for j in jobs:
+                loc = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
+                link = j.get("applicationLink") or j.get("guid")
+                out.append(job("Himalayas", j.get("guid") or link, j.get("title", ""), j.get("companyName", ""),
+                               loc, link, _epoch_date(j.get("pubDate"))))
+    return out
+
+
+def we_work_remotely(cfg, today):
+    root = ET.fromstring(fetch("https://weworkremotely.com/remote-jobs.rss"))
+    out = []
+    for it in root.iter("item"):
+        title = it.findtext("title") or ""
+        company, _, role = title.partition(": ")
+        link = it.findtext("link") or it.findtext("guid") or ""
+        try:
+            posted = parsedate_to_datetime(it.findtext("pubDate")).date()
+        except (TypeError, ValueError):
+            posted = None
+        out.append(job("We Work Remotely", link, role or title, company if role else "",
+                       it.findtext("region") or "", link, posted))
+    return out
+
+
+def working_nomads(cfg, today):
+    data = json.loads(fetch("https://www.workingnomads.com/api/exposed_jobs/"))
+    return [job("Working Nomads", j["url"], j.get("title", ""), j.get("company_name", ""),
+                j.get("location", ""), j["url"], _iso_date(j.get("pub_date"))) for j in data]
+
+
+def jobspresso(cfg, today):
+    ns = {"job": "https://jobspresso.co"}
+    text = fetch("https://jobspresso.co/?feed=job_feed")
+    out = []
+    for block in re.findall(r"<item>(.*?)</item>", text, re.S):
+        def tag(name):
+            m = re.search(r"<%s[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</%s>" % (name, name), block, re.S)
+            return m.group(1).strip() if m else ""
+        link = tag("link")
+        company = tag("job_listing:company") or tag("dc:creator").split("<br>")[0]
+        try:
+            posted = parsedate_to_datetime(tag("pubDate")).date()
+        except (TypeError, ValueError):
+            posted = None
+        out.append(job("Jobspresso", link, tag("title"), company, tag("job_listing:location"), link, posted))
+    return out
+
+
+def nodesk(cfg, today):
+    root = ET.fromstring(fetch("https://nodesk.co/remote-jobs/index.xml"))
+    out = []
+    for it in root.iter("item"):
+        title = it.findtext("title") or ""
+        role, _, company = title.rpartition(" at ")
+        link = it.findtext("link") or ""
+        try:
+            posted = parsedate_to_datetime(it.findtext("pubDate")).date()
+        except (TypeError, ValueError):
+            posted = None
+        out.append(job("NoDesk", link, role or title, company if role else "", "", link, posted))
+    return out
+
+
+def company_boards(cfg, today):
+    """Careers pages of selected remote-friendly companies, read through the public
+    feeds of the hiring systems they use (Ashby, Greenhouse, Lever)."""
+    out, failed = [], []
+    for b in cfg.get("company_boards", []):
+        name, kind, slug = b["name"], b["kind"], b["slug"]
+        try:
+            if kind == "ashby":
+                data = json.loads(fetch("https://api.ashbyhq.com/posting-api/job-board/" + slug))
+                for j in data.get("jobs", []):
+                    locs = [j.get("location") or ""] + [x.get("location", "") for x in j.get("secondaryLocations") or []]
+                    loc = ", ".join(x for x in locs if x)
+                    if not j.get("isRemote"):
+                        continue  # office-based role
+                    out.append(job(name, j["id"], j.get("title", ""), name, loc, j.get("jobUrl", ""),
+                                   _iso_date(j.get("publishedAt"))))
+            elif kind == "greenhouse":
+                data = json.loads(fetch("https://boards-api.greenhouse.io/v1/boards/%s/jobs" % slug))
+                for j in data.get("jobs", []):
+                    out.append(job(name, j["id"], j.get("title", ""), name, (j.get("location") or {}).get("name", ""),
+                                   j.get("absolute_url", ""), _iso_date(j.get("first_published") or j.get("updated_at"))))
+            elif kind == "lever":
+                data = json.loads(fetch("https://api.lever.co/v0/postings/%s?mode=json" % slug))
+                for j in data:
+                    loc = (j.get("categories") or {}).get("location", "")
+                    if j.get("workplaceType") != "remote":
+                        continue  # office-based role
+                    out.append(job(name, j["id"], j.get("text", ""), name, loc, j.get("hostedUrl", ""),
+                                   _epoch_date(int(j.get("createdAt", 0)) // 1000)))
+        except Exception:
+            failed.append(name)
+    if failed and len(failed) > len(cfg.get("company_boards", [])) // 2:
+        raise RuntimeError("could not read: " + ", ".join(failed))
+    return out
+
+
+ALL = {
+    "jobs.ge": jobs_ge,
+    "hr.ge": hr_ge,
+    "Jobicy": jobicy,
+    "Remote OK": remote_ok,
+    "Remotive": remotive,
+    "Himalayas": himalayas,
+    "We Work Remotely": we_work_remotely,
+    "Working Nomads": working_nomads,
+    "Jobspresso": jobspresso,
+    "NoDesk": nodesk,
+    "Company career pages": company_boards,
+}

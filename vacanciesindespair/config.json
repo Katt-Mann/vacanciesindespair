@@ -1,0 +1,298 @@
+{
+  "max_age_days": 30,
+  "backfill_batch_size": 10,
+  "title_include": [
+    "\\bdata\\s+analy",
+    "\\bdata\\s+(specialist|manager|lead|product|visuali[sz]ation|steward|governance)",
+    "\\banalytics\\b",
+    "\\b(bi|business intelligence)\\b",
+    "\\b(power\\s*bi|tableau|looker|sql)\\b",
+    "\\b(product|marketing|growth|commercial|pricing|crm|sales|e-?commerce|revenue|customer|reporting|insights?|performance|business|financial|finance|fp&a|strategy|operations|retail|digital|web)\\s+analyst",
+    "\\b(senior|lead|principal|middle|mid)\\s+analyst\\b",
+    "\\breporting\\s+(specialist|manager|lead)",
+    "\\bhead of (data|analytics|bi|insights|growth)",
+    "\\bgrowth\\s+(analyst|analytics|lead|manager)",
+    "ანალიტიკოს",
+    "ანალიტიკ(ის|ური|ა)",
+    "მონაცემთა\\s+(ანალი|სპეციალ|მართვ)",
+    "რეპორტინგ",
+    "ბიზნეს\\s*ინტელექტ"
+  ],
+  "title_exclude": [
+    "\\b(intern|internship|trainee|junior|jr\\.?|entry[- ]level|graduate|student)\\b",
+    "სტაჟ",
+    "უმცროს",
+    "დამწყებ",
+    "\\b(cyber|security|soc|infosec|qa|quality assurance|aml|fraud|credit|lab|laboratory|chemical|systems?|helpdesk|support)\\b.*\\banalyst",
+    "\\banalyst\\b.*\\b(cyber|security|soc|aml)\\b",
+    "კიბერ",
+    "უსაფრთხო",
+    "საკრედიტო",
+    "სისტემური",
+    "ლაბორატორ",
+    "\\bdata\\s+(entry|annotat|label|collect)",
+    "\\b(teacher|tutor|instructor|trainer)\\b",
+    "\\b(backend|back-end|frontend|front-end|software|devops|full[- ]?stack|database|oracle)\\b",
+    "მონაცემთა ბაზ",
+    "ქიმიკოს",
+    "\\bchemist",
+    "პრეანალიტიკ",
+    "\\bpre-?analytic",
+    "\\b(hockey|football|match|sports?)\\b",
+    "ჰოკე",
+    "მატჩ",
+    "ბუღალტ",
+    "\\baccountant",
+    "სახაზინო",
+    "\\btreasury",
+    "აქტუარ",
+    "\\bactuar",
+    "ოპერატორ",
+    "\\b(call center|operator)\\b"
+  ],
+  "remote_allow": [
+    "worldwide",
+    "anywhere",
+    "global",
+    "international",
+    "emea",
+    "europe",
+    "european",
+    "eu",
+    "eea",
+    "georgia",
+    "caucasus",
+    "tbilisi",
+    "cis",
+    "eastern europe",
+    "middle east",
+    "asia",
+    "eurasia",
+    "gmt",
+    "cet",
+    "utc"
+  ],
+  "remote_block": [
+    "\\b(us|usa|u\\.s\\.|united states)\\b",
+    "north america",
+    "americas?",
+    "canada",
+    "latam",
+    "latin america",
+    "\\buk only\\b",
+    "apac",
+    "australia",
+    "oceania",
+    "india only",
+    "atlanta",
+    "\\bga\\b"
+  ],
+  "jobs_ge_queries": [
+    "analyst",
+    "ანალიტიკოსი",
+    "analytics",
+    "data",
+    "მონაცემ",
+    "BI",
+    "reporting",
+    "SQL",
+    "Power BI"
+  ],
+  "hr_ge_queries": [
+    "analyst",
+    "ანალიტიკოსი",
+    "analytics",
+    "data",
+    "მონაცემთა",
+    "BI",
+    "reporting",
+    "Power BI",
+    "SQL"
+  ],
+  "himalayas_queries": [
+    "data analyst",
+    "business intelligence",
+    "analytics",
+    "growth analyst"
+  ],
+  "sources": {
+    "jobs.ge": true,
+    "hr.ge": true,
+    "Jobicy": true,
+    "Remote OK": true,
+    "Remotive": true,
+    "Himalayas": true,
+    "We Work Remotely": true,
+    "Working Nomads": true,
+    "Jobspresso": true,
+    "NoDesk": true,
+    "Company career pages": true
+  },
+  "company_boards": [
+    {
+      "name": "Ashby",
+      "kind": "ashby",
+      "slug": "ashby"
+    },
+    {
+      "name": "Cohere",
+      "kind": "ashby",
+      "slug": "cohere"
+    },
+    {
+      "name": "Plain",
+      "kind": "ashby",
+      "slug": "plain"
+    },
+    {
+      "name": "Neural Concept",
+      "kind": "ashby",
+      "slug": "neuralconcept"
+    },
+    {
+      "name": "Upgrade",
+      "kind": "greenhouse",
+      "slug": "upgrade"
+    },
+    {
+      "name": "Camunda",
+      "kind": "ashby",
+      "slug": "camunda"
+    },
+    {
+      "name": "Tala",
+      "kind": "lever",
+      "slug": "tala"
+    },
+    {
+      "name": "HackerOne",
+      "kind": "ashby",
+      "slug": "hackerone"
+    },
+    {
+      "name": "OAK'S LAB",
+      "kind": "ashby",
+      "slug": "oakslab"
+    },
+    {
+      "name": "360Learning",
+      "kind": "lever",
+      "slug": "360learning"
+    },
+    {
+      "name": "Runway",
+      "kind": "ashby",
+      "slug": "runway"
+    },
+    {
+      "name": "Narvar",
+      "kind": "greenhouse",
+      "slug": "narvar"
+    },
+    {
+      "name": "Ruby Labs",
+      "kind": "ashby",
+      "slug": "ruby-labs"
+    },
+    {
+      "name": "Jerry",
+      "kind": "ashby",
+      "slug": "jerry.ai"
+    },
+    {
+      "name": "Zowie",
+      "kind": "ashby",
+      "slug": "zowie"
+    },
+    {
+      "name": "Tandem Health",
+      "kind": "ashby",
+      "slug": "tandem-health"
+    },
+    {
+      "name": "Coupa",
+      "kind": "lever",
+      "slug": "coupa"
+    },
+    {
+      "name": "Tempo Software",
+      "kind": "greenhouse",
+      "slug": "tempo"
+    },
+    {
+      "name": "Socure",
+      "kind": "ashby",
+      "slug": "socure"
+    },
+    {
+      "name": "Kodex",
+      "kind": "ashby",
+      "slug": "kodex"
+    },
+    {
+      "name": "Luxury Presence",
+      "kind": "lever",
+      "slug": "luxurypresence"
+    },
+    {
+      "name": "Quince",
+      "kind": "greenhouse",
+      "slug": "quince"
+    },
+    {
+      "name": "Numeral",
+      "kind": "ashby",
+      "slug": "numeral"
+    },
+    {
+      "name": "GovSignals",
+      "kind": "ashby",
+      "slug": "govsignals"
+    },
+    {
+      "name": "Panoptyc",
+      "kind": "ashby",
+      "slug": "panoptyc"
+    },
+    {
+      "name": "Rillet",
+      "kind": "ashby",
+      "slug": "rillet"
+    },
+    {
+      "name": "Preply",
+      "kind": "ashby",
+      "slug": "preply"
+    },
+    {
+      "name": "GitLab",
+      "kind": "greenhouse",
+      "slug": "gitlab"
+    },
+    {
+      "name": "Canonical",
+      "kind": "greenhouse",
+      "slug": "canonical"
+    },
+    {
+      "name": "Wolt",
+      "kind": "greenhouse",
+      "slug": "wolt"
+    },
+    {
+      "name": "Payoneer",
+      "kind": "greenhouse",
+      "slug": "payoneer"
+    },
+    {
+      "name": "Agoda",
+      "kind": "greenhouse",
+      "slug": "agoda"
+    },
+    {
+      "name": "Tipalti",
+      "kind": "greenhouse",
+      "slug": "tipaltisolutions"
+    }
+  ]
+}
