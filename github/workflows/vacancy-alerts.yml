@@ -1,0 +1,40 @@
+name: Vacancy alerts
+
+on:
+  schedule:
+    # 09:07 and 18:07 Tbilisi time (UTC+4)
+    - cron: "7 5,14 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vacancy-alerts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: vacanciesindespair
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect vacancies and send new ones to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m vacancy_bot.main
+      - name: Save the list of vacancies already sent
+        if: always()
+        run: |
+          git config user.name "vacancy-bot"
+          git config user.email "vacancy-bot@users.noreply.github.com"
+          git add data/seen.json
+          git diff --cached --quiet || git commit -m "Update sent vacancies"
+          git push
