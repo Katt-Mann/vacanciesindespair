@@ -1,14 +1,19 @@
 {
  "backfill_done": true,
- "fails": {},
+ "fails": {
+  "EU Remote Jobs": 1,
+  "Landing.jobs": 1
+ },
  "keys": {
   "data analytics engineer|coinbase": "2026-12-09",
   "data analytics engineer|labs": "2026-12-09",
   "data analytics engineer|ruby": "2026-12-09",
   "fp a და რეპორტინგის მენეჯერი|სასმელების": "2026-12-09",
+  "ifrs რეპორტინგის ანალიტიკოსი|ტერაბანკი": "2026-12-10",
   "mobile growth manager|labs": "2026-12-09",
   "mobile growth manager|ruby": "2026-12-09",
   "senior analytics engineer|talmatic": "2026-12-09",
+  "senior data scientist analytics dbt|proxify": "2026-12-10",
   "senior manager growth marketing strategy analytics|reddit": "2026-12-09",
   "senior ms power bi developer|proxify": "2026-12-09",
   "technical business analyst|veriforce": "2026-12-09",
@@ -42,6 +47,7 @@
   "უფროსი ბიზნეს ანალიტიკოსი|მედიცინის": "2026-12-09",
   "უფროსი ბიზნეს ანალიტიკოსი|ცენტრი": "2026-12-09",
   "ფინანსური ანალიტიკოსი|betsson": "2026-12-09",
+  "ფინანსური ანალიტიკოსი|ebit": "2026-12-10",
   "ფინანსური ანალიტიკოსი|ამერიკული": "2026-12-09",
   "ფინანსური ანალიტიკოსი|გრადუს": "2026-12-09",
   "ფინანსური ანალიტიკოსი|გრუპ": "2026-12-09",
@@ -57,7 +63,7 @@
   "ფინანსური რისკების ანალიტიკოსი|hash": "2026-12-09",
   "შემოსავლების მონაცემთა ანალიტიკოსი|epam": "2026-12-09"
  },
- "last_run": "2026-12-09T19:28:26+00:00",
+ "last_run": "2026-12-10T11:20:46+00:00",
  "seen": {
   "Jobicy:158715": "2026-12-09",
   "NoDesk:https://nodesk.co/remote-jobs/veriforce-technical-business-analyst/": "2026-12-09",
@@ -66,6 +72,7 @@
   "We Work Remotely:https://weworkremotely.com/remote-jobs/reddit-senior-manager-growth-marketing-strategy-analytics?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs": "2026-12-09",
   "Working Nomads:https://www.workingnomads.com/job/go/2007948/": "2026-12-09",
   "Working Nomads:https://www.workingnomads.com/job/go/2049641/": "2026-12-09",
+  "Working Nomads:https://www.workingnomads.com/job/go/2086718/": "2026-12-10",
   "hr.ge:503001": "2026-12-09",
   "hr.ge:503379": "2026-12-09",
   "hr.ge:503380": "2026-12-09",
@@ -94,6 +101,8 @@
   "jobs.ge:773580": "2026-12-09",
   "jobs.ge:773665": "2026-12-09",
   "jobs.ge:773689": "2026-12-09",
-  "jobs.ge:773741": "2026-12-09"
+  "jobs.ge:773741": "2026-12-09",
+  "jobs.ge:773823": "2026-12-10",
+  "jobs.ge:773857": "2026-12-10"
  }
 }
