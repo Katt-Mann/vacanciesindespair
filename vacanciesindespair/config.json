@@ -127,8 +127,8 @@
     "Jobspresso": true,
     "NoDesk": true,
     "Company career pages": true,
-    "Landing.jobs": true,
-    "EU Remote Jobs": true
+    "Landing.jobs": false,
+    "EU Remote Jobs": false
   },
   "company_boards": [
     {

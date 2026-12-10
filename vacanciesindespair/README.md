@@ -18,8 +18,8 @@ after that only vacancies that were not sent before.
 | Working Nomads | remote | public API |
 | Jobspresso | remote | public RSS feed |
 | NoDesk | remote | public RSS feed |
-| Landing.jobs | remote roles only | public API |
-| EU Remote Jobs | remote, Europe | public RSS feed |
+| Landing.jobs | remote roles only | switched off: refuses requests from GitHub's servers |
+| EU Remote Jobs | remote, Europe | switched off: site refuses automated requests |
 | 33 company career pages (Ruby Labs, Camunda, Preply, GitLab, Canonical, Wolt and others) | remote roles only | public feeds of their hiring systems (Ashby, Greenhouse, Lever); list in `config.json` → `company_boards` |
 | LinkedIn | any | LinkedIn's own job-alert emails (see below) |
 
