@@ -126,7 +126,9 @@
     "Working Nomads": true,
     "Jobspresso": true,
     "NoDesk": true,
-    "Company career pages": true
+    "Company career pages": true,
+    "Landing.jobs": true,
+    "EU Remote Jobs": true
   },
   "company_boards": [
     {
