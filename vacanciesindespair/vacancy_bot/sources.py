@@ -213,9 +213,9 @@ def working_nomads(cfg, today):
                 j.get("location", ""), j["url"], _iso_date(j.get("pub_date"))) for j in data]
 
 
-def jobspresso(cfg, today):
-    ns = {"job": "https://jobspresso.co"}
-    text = fetch("https://jobspresso.co/?feed=job_feed")
+def _wp_job_feed(source, url):
+    """Boards built on WP Job Manager publish the same RSS job feed."""
+    text = fetch(url)
     out = []
     for block in re.findall(r"<item>(.*?)</item>", text, re.S):
         def tag(name):
@@ -227,7 +227,43 @@ def jobspresso(cfg, today):
             posted = parsedate_to_datetime(tag("pubDate")).date()
         except (TypeError, ValueError):
             posted = None
-        out.append(job("Jobspresso", link, tag("title"), company, tag("job_listing:location"), link, posted))
+        out.append(job(source, link, tag("title"), company, tag("job_listing:location"), link, posted))
+    return out
+
+
+def jobspresso(cfg, today):
+    return _wp_job_feed("Jobspresso", "https://jobspresso.co/?feed=job_feed")
+
+
+def eu_remote_jobs(cfg, today):
+    out = {}
+    for url in ("https://euremotejobs.com/?feed=job_feed",
+                "https://euremotejobs.com/?feed=job_feed&search_keywords=analyst",
+                "https://euremotejobs.com/?feed=job_feed&search_keywords=analytics"):
+        for j in _wp_job_feed("EU Remote Jobs", url):
+            if not j["location"]:
+                j["location"] = "Europe"  # the whole board is remote roles for Europe
+            out[j["id"]] = j
+    return list(out.values())
+
+
+def landing_jobs(cfg, today):
+    out = []
+    for offset in range(0, 500, 50):
+        data = json.loads(fetch("https://landing.jobs/api/v1/jobs?limit=50&offset=%d" % offset))
+        for j in data:
+            if not j.get("remote"):
+                continue  # office-based role, mostly Portugal
+            countries = ", ".join(sorted({l.get("country_code", "") for l in j.get("locations") or [] if l.get("country_code")}))
+            company = ""
+            m = re.search(r"landing\.jobs/at/([^/]+)/", j.get("url", ""))
+            if m:
+                company = m.group(1).replace("-", " ").title()
+            loc = "Remote" if not countries else "Remote, Europe (company in %s)" % countries
+            out.append(job("Landing.jobs", j["id"], j.get("title", ""), company, loc, j.get("url", ""),
+                           _iso_date(j.get("published_at"))))
+        if len(data) < 50:
+            break
     return out
 
 
@@ -294,4 +330,6 @@ ALL = {
     "Jobspresso": jobspresso,
     "NoDesk": nodesk,
     "Company career pages": company_boards,
+    "Landing.jobs": landing_jobs,
+    "EU Remote Jobs": eu_remote_jobs,
 }
