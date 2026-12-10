@@ -2,8 +2,10 @@ name: Vacancy alerts
 
 on:
   schedule:
-    # 09:07 and 18:07 Tbilisi time (UTC+4)
-    - cron: "7 5,14 * * *"
+    # Tbilisi time (UTC+4): 09:07 and 18:07, with backup slots at 09:37, 10:07, 18:37 and 19:07.
+    # GitHub sometimes drops a scheduled run; extra runs are harmless because only unsent vacancies go out.
+    - cron: "7,37 5,14 * * *"
+    - cron: "7 6,15 * * *"
   workflow_dispatch: {}
 
 permissions:
