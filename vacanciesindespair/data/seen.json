@@ -2,7 +2,11 @@
  "backfill_done": true,
  "fails": {},
  "keys": {
+  "1036 growth lead|solutions": "2026-12-12",
+  "1036 growth lead|venon": "2026-12-12",
   "business analyst|zexter": "2026-12-10",
+  "business intelligence analyst ii workforce data|compassion": "2026-12-12",
+  "business intelligence analyst ii workforce data|international": "2026-12-12",
   "data analyst|euler": "2026-12-11",
   "data analytics engineer|coinbase": "2026-12-09",
   "data analytics engineer|labs": "2026-12-09",
@@ -17,6 +21,7 @@
   "senior data scientist analytics dbt|proxify": "2026-12-10",
   "senior manager growth marketing strategy analytics|reddit": "2026-12-09",
   "senior ms power bi developer|proxify": "2026-12-09",
+  "senior powerbi engineer analytics engineer|bonapolia": "2026-12-12",
   "ssr streaming operations analyst remote|toolbox": "2026-12-12",
   "technical business analyst|veriforce": "2026-12-09",
   "ანალიტიკოსი|ვიქტორია": "2026-12-09",
@@ -68,9 +73,12 @@
   "ფინანსური რისკების ანალიტიკოსი|hash": "2026-12-09",
   "შემოსავლების მონაცემთა ანალიტიკოსი|epam": "2026-12-09"
  },
- "last_run": "2026-12-12T07:36:43+00:00",
+ "last_run": "2026-12-12T20:36:59+00:00",
  "seen": {
+  "Himalayas:https://himalayas.app/companies/bonapolia/jobs/senior-powerbi-engineer-analytics-engineer": "2026-12-12",
+  "Himalayas:https://himalayas.app/companies/compassion-international/jobs/business-intelligence-analyst-ii-workforce-data": "2026-12-12",
   "Himalayas:https://himalayas.app/companies/toolbox-ott/jobs/ssr-streaming-operations-analyst-remote": "2026-12-12",
+  "Himalayas:https://himalayas.app/companies/venon-solutions/jobs/1036-growth-lead": "2026-12-12",
   "Himalayas:https://himalayas.app/companies/zexter/jobs/business-analyst": "2026-12-10",
   "Jobicy:158715": "2026-12-09",
   "NoDesk:https://nodesk.co/remote-jobs/euler-data-analyst/": "2026-12-11",
