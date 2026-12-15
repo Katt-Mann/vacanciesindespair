@@ -115,6 +115,18 @@
     "analytics",
     "growth analyst"
   ],
+  "remjobs_pages": [
+    "data-analyst",
+    "analytics-engineer",
+    "product-analyst"
+  ],
+  "remjobs_title_block": [
+    "\\b(us|usa|u\\.s\\.|united states|canada|latam|brazil|argentina|mexico|colombia|india|philippines|ph|apac|australia|uk)\\b",
+    "\\bonly\\b",
+    "clearance",
+    "military",
+    "federal"
+  ],
   "sources": {
     "jobs.ge": true,
     "hr.ge": true,
@@ -126,6 +138,7 @@
     "Working Nomads": true,
     "Jobspresso": true,
     "NoDesk": true,
+    "RemJobs": true,
     "Company career pages": true,
     "Landing.jobs": false,
     "EU Remote Jobs": false

@@ -282,6 +282,33 @@ def nodesk(cfg, today):
     return out
 
 
+def remjobs(cfg, today):
+    """RemJobs pages of remote roles open to people in Georgia. Only the newest roles on each
+    page are public; the rest need a paid account, so this reads what is shown."""
+    found = {}
+    for slug in cfg.get("remjobs_pages", []):
+        page = fetch("https://www.remjobs.works/jobs/remote/georgia/" + slug)
+        t = re.search(r"<title>(.*?)</title>", page, re.S)
+        if not t or re.match(r"\s*[\d,]+ remote jobs in Georgia", t.group(1)):
+            continue  # the site has no page for this role and shows its full list instead
+        for card in re.split(r'<li class="group relative', page)[1:]:
+            a = re.search(r'<h3[^>]*>\s*<a[^>]*href="(/job/[^"]+)"[^>]*>(.*?)</a>', card, re.S)
+            if not a:
+                continue
+            # the site tags every role "Worldwide"; skip the ones whose title names another region
+            if any(re.search(p, strip_tags(a.group(2)), re.I) for p in cfg.get("remjobs_title_block", [])):
+                continue
+            company = re.search(r'<span class="font-medium text-foreground">(.*?)</span>', card, re.S)
+            loc = re.search(r'<span class="min-w-0 truncate">(.*?)<span aria-hidden', card, re.S)
+            when = re.search(r'<time dateTime="([^"]+)"', card)
+            id_ = a.group(1).rsplit("-", 1)[-1]
+            found[id_] = job("RemJobs", id_, a.group(2), company.group(1) if company else "",
+                             loc.group(1) if loc else "Remote", "https://www.remjobs.works" + a.group(1),
+                             _iso_date(when.group(1)) if when else None)
+        time.sleep(1)
+    return list(found.values())
+
+
 def company_boards(cfg, today):
     """Careers pages of selected remote-friendly companies, read through the public
     feeds of the hiring systems they use (Ashby, Greenhouse, Lever)."""
@@ -329,6 +356,7 @@ ALL = {
     "Working Nomads": working_nomads,
     "Jobspresso": jobspresso,
     "NoDesk": nodesk,
+    "RemJobs": remjobs,
     "Company career pages": company_boards,
     "Landing.jobs": landing_jobs,
     "EU Remote Jobs": eu_remote_jobs,
