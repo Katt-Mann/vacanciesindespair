@@ -60,8 +60,8 @@ def norm_keys(j):
 
 # ----------------------------------------------------------------------------- telegram
 def tg_send(text):
-    token = os.environ["TELEGRAM_BOT_TOKEN"]
-    chat = os.environ["TELEGRAM_CHAT_ID"]
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+    chat = os.environ["TELEGRAM_CHAT_ID"].strip()
     data = urllib.parse.urlencode({
         "chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": "true",
     }).encode()
@@ -78,6 +78,10 @@ def tg_send(text):
                 time.sleep(wait + 1)
                 continue
             raise RuntimeError("Telegram refused the message (%s): %s" % (e.code, body[:200]))
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == 3:
+                raise RuntimeError("Could not reach Telegram after 4 tries") from None
+            time.sleep(5 * (attempt + 1))  # dropped connection: wait and try again
     raise RuntimeError("Telegram kept rate-limiting; gave up")
 
 
@@ -171,24 +175,41 @@ def main():
         for k in norm_keys(j):
             seen_keys[k] = today.isoformat()
 
-    if first_run:
-        tg_send("📋 <b>Vacancies from the last %d days</b>: %d found. New ones will arrive one by one from now on."
-                % (cfg["max_age_days"], len(fresh)))
-        by_source = {}
-        for j in fresh:
-            by_source.setdefault(j["source"], []).append(j)
-        size = cfg["backfill_batch_size"]
-        for src, jobs in by_source.items():
-            for i in range(0, len(jobs), size):
-                chunk = jobs[i:i + size]
-                head = "<b>%s</b> (%d–%d of %d)\n\n" % (esc(src), i + 1, i + len(chunk), len(jobs))
-                tg_send(head + "\n\n".join(fmt_digest_line(j) for j in chunk))
-                for j in chunk:
-                    mark(j)
-    else:
-        for j in fresh:
-            tg_send(fmt_single(j))
-            mark(j)
+    def save(fails):
+        # forget entries older than 120 days so the file stays small
+        limit = (today - timedelta(days=120)).isoformat()
+        out = {
+            "backfill_done": True,
+            "last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "fails": fails,
+            "seen": {k: v for k, v in seen.items() if v >= limit},
+            "keys": {k: v for k, v in seen_keys.items() if v >= limit},
+        }
+        STATE_FILE.parent.mkdir(exist_ok=True)
+        STATE_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
+    try:
+        if first_run:
+            tg_send("📋 <b>Vacancies from the last %d days</b>: %d found. New ones will arrive one by one from now on."
+                    % (cfg["max_age_days"], len(fresh)))
+            by_source = {}
+            for j in fresh:
+                by_source.setdefault(j["source"], []).append(j)
+            size = cfg["backfill_batch_size"]
+            for src, jobs in by_source.items():
+                for i in range(0, len(jobs), size):
+                    chunk = jobs[i:i + size]
+                    head = "<b>%s</b> (%d–%d of %d)\n\n" % (esc(src), i + 1, i + len(chunk), len(jobs))
+                    tg_send(head + "\n\n".join(fmt_digest_line(j) for j in chunk))
+                    for j in chunk:
+                        mark(j)
+        else:
+            for j in fresh:
+                tg_send(fmt_single(j))
+                mark(j)
+    except BaseException:
+        save(state.get("fails", {}))  # keep what was already sent, so it is not sent twice
+        raise
 
     # tell the owner when a site has been failing for 3 runs in a row (a layout change, usually)
     fails = state.get("fails", {})
@@ -201,17 +222,7 @@ def main():
         if fails[name] == 3:
             tg_send("⚠️ <b>%s</b> could not be read 3 runs in a row. The site may have changed." % esc(name))
 
-    # forget entries older than 120 days so the file stays small
-    limit = (today - timedelta(days=120)).isoformat()
-    state = {
-        "backfill_done": True,
-        "last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "fails": fails,
-        "seen": {k: v for k, v in seen.items() if v >= limit},
-        "keys": {k: v for k, v in seen_keys.items() if v >= limit},
-    }
-    STATE_FILE.parent.mkdir(exist_ok=True)
-    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+    save(fails)
 
 
 if __name__ == "__main__":
