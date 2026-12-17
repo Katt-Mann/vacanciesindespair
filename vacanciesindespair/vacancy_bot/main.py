@@ -33,14 +33,40 @@ def title_ok(title, inc, exc):
     return any(p.search(title) for p in inc) and not any(p.search(title) for p in exc)
 
 
-def remote_ok(location, allow, block):
-    """Remote boards: keep worldwide / EMEA / Europe / Georgia, drop region-locked roles."""
+def remote_ok(location, allow, block, allow_unstated=False):
+    """Remote boards: keep only roles open worldwide, to EMEA, or to Georgia (the country)."""
     loc = location.strip()
     if not loc or loc.lower() in ("remote", "fully remote", "100% remote"):
-        return True
-    if any(p.search(loc) for p in block) and not re.search(r"worldwide|anywhere|emea|europe", loc, re.I):
+        return allow_unstated  # region not stated
+    if any(p.search(loc) for p in block) and not re.search(r"worldwide|anywhere|global|emea", loc, re.I):
         return False
     return any(p.search(loc) for p in allow)
+
+
+# Cyrillic, Greek, Armenian, Hebrew, Arabic, Devanagari, Thai, CJK, Hangul: a posting written in these
+# scripts is in a language other than English or Georgian.
+_OTHER_SCRIPT = re.compile("[\u0370-\u03ff\u0400-\u052f\u0530-\u058f\u0590-\u06ff\u0900-\u097f\u0e00-\u0e7f"
+                           "\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def language_ok(j, langs):
+    """Drop postings written in, or requiring, a language other than English or Georgian."""
+    title = j["title"]
+    if _OTHER_SCRIPT.search(title):
+        return False
+    if not langs:
+        return True
+    names = "(?:%s)" % "|".join(re.escape(x) for x in langs)
+    if re.search(r"(?<![\w])%s" % names, title, re.I):  # "German-speaking Data Analyst", "Data Analyst (Turkish)"
+        return False
+    desc = j.get("desc") or ""
+    if desc:
+        need = (r"(?:fluen\w+|native|proficien\w+|speak\w*|command of|knowledge of)\s+(?:in\s+|of\s+)?(?:\w+\s+(?:and|&|or)\s+)?%s\b"
+                r"|\b%s[- ](?:speaking|speaker|language|fluency|skills|proficiency)"
+                r"|\b%s\s+(?:is\s+)?(?:required|mandatory|essential|a must)") % (names, names, names)
+        if re.search(need, desc, re.I):
+            return False
+    return True
 
 
 _GENERIC = {"კომპანია", "ჯგუფი", "ჰოლდინგი", "სადაზღვევო", "ბანკი", "საქართველო", "group", "holding",
@@ -129,7 +155,10 @@ def collect(cfg, today):
         for j in jobs:
             if not j["url"] or not title_ok(j.get("match_text") or j["title"], inc, exc):
                 continue
-            if j["scope"] == "remote" and not remote_ok(j["location"], allow, block):
+            if j["scope"] == "remote" and not remote_ok(j["location"], allow, block,
+                                                          cfg.get("remote_allow_unstated", False)):
+                continue
+            if not language_ok(j, cfg.get("languages_blocked", [])):
                 continue
             if name == "Company career pages" and not j["location"].strip():
                 continue

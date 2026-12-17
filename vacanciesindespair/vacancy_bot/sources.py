@@ -29,8 +29,8 @@ def strip_tags(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
-def job(source, id_, title, company, location, url, posted, deadline="", scope="remote"):
-    return {"source": source, "id": str(id_), "title": strip_tags(title), "company": strip_tags(company),
+def job(source, id_, title, company, location, url, posted, deadline="", scope="remote", desc=""):
+    return {"desc": strip_tags(desc)[:6000] if desc else "", "source": source, "id": str(id_), "title": strip_tags(title), "company": strip_tags(company),
             "location": strip_tags(location), "url": url, "posted": posted, "deadline": deadline, "scope": scope}
 
 
@@ -145,7 +145,8 @@ def jobicy(cfg, today):
         data = json.loads(fetch("https://jobicy.com/api/v2/remote-jobs?count=100&industry=" + industry))
         for j in data.get("jobs", []):
             out.append(job("Jobicy", j["id"], j.get("jobTitle", ""), j.get("companyName", ""),
-                           j.get("jobGeo", ""), j["url"], _iso_date(j.get("pubDate"))))
+                           j.get("jobGeo", ""), j["url"], _iso_date(j.get("pubDate")),
+                           desc=(j.get("jobExcerpt") or "") + " " + (j.get("jobDescription") or "")))
     return out
 
 
@@ -156,7 +157,7 @@ def remote_ok(cfg, today):
         if "position" not in j:
             continue  # first element is the legal notice
         out.append(job("Remote OK", j["id"], j["position"], j.get("company", ""),
-                       j.get("location", ""), j.get("url", ""), _iso_date(j.get("date"))))
+                       j.get("location", ""), j.get("url", ""), _iso_date(j.get("date")), desc=j.get("description") or ""))
     return out
 
 
@@ -170,7 +171,7 @@ def remotive(cfg, today):
         for j in data.get("jobs", []):
             out.append(job("Remotive", j["id"], j.get("title", ""), j.get("company_name", ""),
                            j.get("candidate_required_location", ""), j["url"],
-                           _iso_date(j.get("publication_date"))))
+                           _iso_date(j.get("publication_date")), desc=j.get("description") or ""))
     return out
 
 
@@ -187,7 +188,8 @@ def himalayas(cfg, today):
                 loc = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
                 link = j.get("applicationLink") or j.get("guid")
                 out.append(job("Himalayas", j.get("guid") or link, j.get("title", ""), j.get("companyName", ""),
-                               loc, link, _epoch_date(j.get("pubDate"))))
+                               loc, link, _epoch_date(j.get("pubDate")),
+                               desc=(j.get("excerpt") or "") + " " + (j.get("description") or "")))
     return out
 
 
@@ -210,7 +212,7 @@ def we_work_remotely(cfg, today):
 def working_nomads(cfg, today):
     data = json.loads(fetch("https://www.workingnomads.com/api/exposed_jobs/"))
     return [job("Working Nomads", j["url"], j.get("title", ""), j.get("company_name", ""),
-                j.get("location", ""), j["url"], _iso_date(j.get("pub_date"))) for j in data]
+                j.get("location", ""), j["url"], _iso_date(j.get("pub_date")), desc=j.get("description") or "") for j in data]
 
 
 def _wp_job_feed(source, url):
@@ -324,7 +326,7 @@ def company_boards(cfg, today):
                     if not j.get("isRemote"):
                         continue  # office-based role
                     out.append(job(name, j["id"], j.get("title", ""), name, loc, j.get("jobUrl", ""),
-                                   _iso_date(j.get("publishedAt"))))
+                                   _iso_date(j.get("publishedAt")), desc=j.get("descriptionPlain") or ""))
             elif kind == "greenhouse":
                 data = json.loads(fetch("https://boards-api.greenhouse.io/v1/boards/%s/jobs" % slug))
                 for j in data.get("jobs", []):
@@ -337,7 +339,8 @@ def company_boards(cfg, today):
                     if j.get("workplaceType") != "remote":
                         continue  # office-based role
                     out.append(job(name, j["id"], j.get("text", ""), name, loc, j.get("hostedUrl", ""),
-                                   _epoch_date(int(j.get("createdAt", 0)) // 1000)))
+                                   _epoch_date(int(j.get("createdAt", 0)) // 1000),
+                                   desc=j.get("descriptionPlain") or ""))
         except Exception:
             failed.append(name)
     if failed and len(failed) > len(cfg.get("company_boards", [])) // 2:
