@@ -65,6 +65,24 @@ LinkedIn forbids automated reading of its site, so alerts come from its own emai
 5. **Triggers → Add trigger**: function `forwardLinkedInAlerts`, time-driven, every hour.
    Approve the Gmail permission when asked.
 
+## Application tracker
+
+`linkedin/application_tracker.gs` sends one Telegram message every morning at 9:00: how many jobs
+you applied to today, in the last 7 days and in the last 30 days, then how many were rejected, are
+in progress, reached an interview or have no reply, with the list. It reads the Gmail account you
+apply from (LinkedIn "application was sent" emails, company confirmations and rejections, and
+emails you sent with your CV). It only reads; it never changes your email.
+
+1. Open the same Apps Script project as the LinkedIn script (it reuses its Script properties).
+2. **+ (Add a file) → Script**, name it `application_tracker`, paste in `linkedin/application_tracker.gs`, save.
+3. **Project settings**: set the time zone to `(GMT+04:00) Tbilisi`.
+4. Pick `sendApplicationSummary` in the function list and press **Run** once to test (approve the
+   permissions when asked). The summary should arrive in Telegram.
+5. Pick `setupDailyApplicationSummary` and press **Run** once. This creates the daily 9:00 trigger.
+
+Statuses come from word lists at the top of the file. If news about an application reaches another
+inbox, add the company to `STATUS_OVERRIDES` (for example `'EPAM': 'Interview'`).
+
 ## Run locally
 
 ```
