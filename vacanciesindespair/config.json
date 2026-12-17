@@ -62,7 +62,12 @@
     "emea",
     "georgia",
     "tbilisi",
-    "caucasus"
+    "caucasus",
+    "europe",
+    "european",
+    "eu",
+    "eea",
+    "eastern europe"
   ],
   "remote_block": [
     "\\b(us|usa|u\\.s\\.|united states)\\b",
@@ -363,5 +368,20 @@
     "კორეულ",
     "პოლონურ",
     "უკრაინულ"
+  ],
+  "onsite_block": [
+    "\\bhybrid\\b",
+    "\\bon-?site\\b",
+    "\\bin[- ]office\\b",
+    "\\boffice[- ]based\\b",
+    "\\brelocat\\w+"
+  ],
+  "onsite_block_description": [
+    "\\bhybrid (role|position|work|working|model|schedule|setup)\\b",
+    "\\b(this|the) (role|position) is (hybrid|on-?site|office[- ]based)",
+    "\\bon-?site (role|position)\\b",
+    "\\bdays? (a|per|each) week (in|at|from) (the|our) \\w*\\s*office",
+    "\\brelocat\\w+ (is |will be )?(required|necessary|expected)",
+    "\\b(must|need to|required to) (be based|reside|live|be located) in\\b"
   ]
 }

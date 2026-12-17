@@ -38,9 +38,18 @@ def remote_ok(location, allow, block, allow_unstated=False):
     loc = location.strip()
     if not loc or loc.lower() in ("remote", "fully remote", "100% remote"):
         return allow_unstated  # region not stated
-    if any(p.search(loc) for p in block) and not re.search(r"worldwide|anywhere|global|emea", loc, re.I):
+    if any(p.search(loc) for p in block) and not re.search(r"worldwide|anywhere|global|emea|europe", loc, re.I):
         return False
     return any(p.search(loc) for p in allow)
+
+
+def onsite(j, short_pats, desc_pats):
+    """True when a posting on a remote board is really office-based or hybrid, or needs relocation."""
+    head = j["title"] + " | " + j["location"]
+    if any(p.search(head) for p in short_pats):
+        return True
+    desc = j.get("desc") or ""
+    return bool(desc) and any(p.search(desc) for p in desc_pats)
 
 
 # Cyrillic, Greek, Armenian, Hebrew, Arabic, Devanagari, Thai, CJK, Hangul: a posting written in these
@@ -141,6 +150,8 @@ def collect(cfg, today):
     inc, exc = compile_all(cfg["title_include"]), compile_all(cfg["title_exclude"])
     allow = compile_all(r"\b(?:%s)\b" % p for p in cfg["remote_allow"])  # whole words only
     block = compile_all(cfg["remote_block"])
+    onsite_short = compile_all(cfg.get("onsite_block", []))
+    onsite_desc = compile_all(cfg.get("onsite_block_description", []))
     cutoff = today - timedelta(days=cfg["max_age_days"])
     kept, errors, counts = [], [], {}
     for name, fn in sources.ALL.items():
@@ -157,6 +168,8 @@ def collect(cfg, today):
                 continue
             if j["scope"] == "remote" and not remote_ok(j["location"], allow, block,
                                                           cfg.get("remote_allow_unstated", False)):
+                continue
+            if j["scope"] == "remote" and onsite(j, onsite_short, onsite_desc):
                 continue
             if not language_ok(j, cfg.get("languages_blocked", [])):
                 continue
