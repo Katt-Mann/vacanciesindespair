@@ -23,12 +23,15 @@ const STATUS_OVERRIDES = {
 };
 
 // Senders that are never applications (alerts, newsletters, community digests).
-const SKIP_SENDERS = /jobalerts-noreply@linkedin|groups-noreply@linkedin|messages-noreply@linkedin|glassdoor\.com|quora\.com|jobs2web\.com|weworkremotely\.com|levi\.com|github\.com|google\.com/i;
+const SKIP_SENDERS = /jobalerts-noreply@linkedin|groups-noreply@linkedin|messages-noreply@linkedin|glassdoor\.com|terac\.com|quora\.com|jobs2web\.com|weworkremotely\.com|levi\.com|github\.com|google\.com/i;
 // Email-sending services used by many companies: the company comes from the name, not the domain.
 const ATS_DOMAINS = /ashbyhq|workablemail|workable|pinpoint|teamtailor|myworkday|greenhouse|lever\.co|smartrecruiters|recruitee|bamboohr|personio|comeet|breezy|jobvite|icims|gmail|outlook|yahoo|mail\.ru|deliveryherogroup/i;
 
 const RX_REJECTED = /unfortunately|not to proceed|not be proceeding|move forward with other|moving forward with other|move forward with candidates|other candidates|not been selected|not selected|unable to move forward|no longer (being )?consider|position (has been |was )?(closed|filled)|closed this position|სამწუხაროდ|ვერ გადახვედით|უარი/i;
-const RX_INTERVIEW = /invite you (to|for) (an? )?(interview|call|meeting|conversation)(?! with our ai)|schedule (an? )?(interview|call)|book a (time|slot)|calendly\.com|interview (with|invitation)(?! .*ai interviewer)|გასაუბრებ/i;
+const RX_INTERVIEW = /(invite|inviting) you (to|for) (an?|the|a first|a short|an online) ?(interview|call|meeting|conversation)(?! with our ai)|(would|'d) like to (schedule|arrange|set up) (an?|the|your) ?(interview|call)|interview invitation|invitation (to|for) (an? |the )?interview|your interview (is|has been) (scheduled|confirmed)|book a (time|slot)|გიწვევთ გასაუბრებ|გასაუბრებაზე გიწვევთ|მოგიწვიოთ გასაუბრებ|გასაუბრება (ჩაინიშნა|დაინიშნა|ჩანიშნულია|დანიშნულია)/i;
+// "Selected candidates will be invited to an interview" in a confirmation email is not an interview.
+const RX_INTERVIEW_CONDITIONAL = /\bif (you are |you're |your (application|profile|candidacy) is )?(selected|shortlisted|short-listed|successful|a (good |strong )?(match|fit))|should (you|your)[^.\n]{0,80}(match|fit|selected|shortlist)|(selected|shortlisted|short-listed|successful|suitable) candidates|only [^.\n]{0,40}candidates will be contacted|შერჩეულ კანდიდატ|მხოლოდ შერჩეულ|შერჩევის შემთხვევაში|შემთხვევაში დაგიკავშირდებით/i;
+const RX_AI_SCREEN = /\bai[- ](screening|interview|interviewer|assessment)\b/i;
 const RX_PROGRESS = /ai interview|ai screening|screening interview|assessment|test task|technical task|home ?assignment|take-home|questionnaire|next (stage|round)|shortlist|დავალება|შემდეგ ეტაპ/i;
 const RX_APPLIED = /thank(s| you) for (applying|your application|submitting)|received your application|application (was |has been )?(received|submitted|sent)|your application (for|to)|applying (for|to|at)|duplicate application|we got it|რეზიუმე მიღებულია|განაცხად/i;
 const RX_NOT_APPLICATION = /verify your email to complete|complete (the|your) application|job alert|jobs posted|is hiring|saved job|job.s expiring|talent community|recommended jobs/i;
@@ -100,13 +103,15 @@ function sendTelegram(token, chatId, text) {
 /** One incoming email -> {company, role, kind, date} or null. */
 function classifyIncoming(from, subject, body, date) {
   if (SKIP_SENDERS.test(from)) return null;
+  if (/^\s*(fwd?|fw):/i.test(subject)) return null;  // something you forwarded to yourself
   const text = subject + '\n' + body;
   const li = /your application was sent to (.+)$/i.exec(subject);
   let kind = null;
   if (li) kind = 'applied';
   else if (RX_NOT_APPLICATION.test(subject)) return null;
   else if (RX_REJECTED.test(text)) kind = 'rejected';
-  else if (RX_INTERVIEW.test(text)) kind = 'interview';
+  else if (RX_AI_SCREEN.test(text)) kind = 'progress';  // an AI screening is a step, not an interview
+  else if (RX_INTERVIEW.test(text) && !RX_INTERVIEW_CONDITIONAL.test(text)) kind = 'interview';
   else if (RX_PROGRESS.test(text)) kind = 'progress';
   else if (RX_APPLIED.test(text)) kind = 'applied';
   if (!kind) return null;
