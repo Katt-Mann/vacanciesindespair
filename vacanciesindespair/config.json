@@ -141,7 +141,8 @@
     "RemJobs": true,
     "Company career pages": true,
     "Landing.jobs": false,
-    "EU Remote Jobs": false
+    "EU Remote Jobs": false,
+    "Terac": true
   },
   "company_boards": [
     {

@@ -127,7 +127,7 @@ def collect(cfg, today):
             continue
         n = 0
         for j in jobs:
-            if not j["url"] or not title_ok(j["title"], inc, exc):
+            if not j["url"] or not title_ok(j.get("match_text") or j["title"], inc, exc):
                 continue
             if j["scope"] == "remote" and not remote_ok(j["location"], allow, block):
                 continue

@@ -19,6 +19,7 @@ after that only vacancies that were not sent before.
 | Jobspresso | remote | public RSS feed |
 | NoDesk | remote | public RSS feed |
 | RemJobs | remote, open to Georgia | role pages listed in `config.json`; only the newest roles on each page are public |
+| Terac | remote paid gigs (interviews, surveys, AI-training projects) | public opportunities page |
 | Landing.jobs | remote roles only | switched off: refuses requests from GitHub's servers |
 | EU Remote Jobs | remote, Europe | switched off: site refuses automated requests |
 | 33 company career pages (Ruby Labs, Camunda, Preply, GitLab, Canonical, Wolt and others) | remote roles only | public feeds of their hiring systems (Ashby, Greenhouse, Lever); list in `config.json` → `company_boards` |

@@ -345,6 +345,29 @@ def company_boards(cfg, today):
     return out
 
 
+def terac(cfg, today):
+    """Terac's public list of open paid opportunities (expert interviews, surveys, AI-training
+    projects). These are short paid gigs, not jobs. The gig description is appended to the title
+    so the usual title filters can match on either."""
+    page = fetch("https://terac.com/opportunities")
+    out = []
+    for m in re.finditer(r'<a [^>]*href="(/opportunities/[A-Za-z0-9_\-]{8,})"[^>]*>(.*?)</a>', page, re.S):
+        link, card = m.group(1), m.group(2)
+        t = re.search(r'<div class="[^"]*font-semibold[^"]*">(.*?)</div>', card, re.S)
+        d = re.search(r'<div class="[^"]*line-clamp[^"]*">(.*?)</div>', card, re.S)
+        pay = re.search(r"<strong[^>]*>(.*?)</strong>\s*<span[^>]*>(.*?)</span>", card, re.S)
+        if not t:
+            continue
+        j = job("Terac", link.rsplit("/", 1)[1], t.group(1), "Terac (paid gig)",
+                "Remote" + (" · " + strip_tags(pay.group(1) + pay.group(2)) if pay else ""),
+                "https://terac.com" + link, None, scope="georgia")
+        j["match_text"] = j["title"] + " " + (strip_tags(d.group(1)) if d else "")
+        out.append(j)
+    if not out:
+        raise RuntimeError("Terac page layout changed (no opportunities found)")
+    return out
+
+
 ALL = {
     "jobs.ge": jobs_ge,
     "hr.ge": hr_ge,
@@ -358,6 +381,7 @@ ALL = {
     "NoDesk": nodesk,
     "RemJobs": remjobs,
     "Company career pages": company_boards,
+    "Terac": terac,
     "Landing.jobs": landing_jobs,
     "EU Remote Jobs": eu_remote_jobs,
 }
