@@ -25,7 +25,11 @@ after that only vacancies that were not sent before.
 | 33 company career pages (Ruby Labs, Camunda, Preply, GitLab, Canonical, Wolt and others) | remote roles only | public feeds of their hiring systems (Ashby, Greenhouse, Lever); list in `config.json` → `company_boards` |
 | LinkedIn | any | LinkedIn's own job-alert emails (see below) |
 
-Remote roles are kept only when open worldwide, to EMEA/Europe, or to Georgia.
+Remote roles are kept only when the posting says it is open worldwide, to EMEA, or to Georgia (the country).
+Roles that state no region, or only Europe, are dropped; set `remote_allow_unstated` to `true` in `config.json` to keep the unstated ones.
+
+Postings written in, or asking for, a language other than English or Georgian are dropped (`languages_blocked`).
+The check reads the title everywhere and the description where the site provides one.
 
 ## Setup (once)
 

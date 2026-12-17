@@ -185,7 +185,13 @@ def himalayas(cfg, today):
             if not jobs:
                 break
             for j in jobs:
-                loc = ", ".join(j.get("locationRestrictions") or []) or "Worldwide"
+                countries = j.get("locationRestrictions") or []
+                if not countries:
+                    loc = "Worldwide"
+                elif "Georgia" in countries:  # a list of countries, so this is Georgia the country
+                    loc = "Georgia" + (" (+%d other countries)" % (len(countries) - 1) if len(countries) > 1 else "")
+                else:
+                    loc = ", ".join(countries)
                 link = j.get("applicationLink") or j.get("guid")
                 out.append(job("Himalayas", j.get("guid") or link, j.get("title", ""), j.get("companyName", ""),
                                loc, link, _epoch_date(j.get("pubDate")),
