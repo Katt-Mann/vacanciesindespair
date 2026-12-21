@@ -138,6 +138,28 @@ def hr_ge(cfg, today):
     return list(found.values())
 
 
+# ----------------------------------------------------------------------------- hrspace.ge
+def hr_space(cfg, today):
+    """HR Space is a recruitment agency in Georgia; its site lists the roles it is filling
+    (the employer is usually not named). Read through the site's public WordPress feed."""
+    out = []
+    for page in range(1, 6):
+        data = json.loads(fetch("https://hrspace.ge/wp-json/wp/v2/vacancy?per_page=100&page=%d&_embed=wp:term" % page))
+        for v in data:
+            terms = {}
+            for group in (v.get("_embedded") or {}).get("wp:term") or []:
+                for t in group:
+                    terms.setdefault(t.get("taxonomy"), []).append(t.get("name", ""))
+            loc = ", ".join(terms.get("location", [])) or "Georgia"
+            if terms.get("work-type"):
+                loc += " (%s)" % ", ".join(terms["work-type"])
+            out.append(job("HR Space", v["id"], (v.get("title") or {}).get("rendered", ""), "HR Space (recruiter)",
+                           loc, v.get("link", ""), _iso_date(v.get("date")), scope="georgia"))
+        if len(data) < 100:
+            break
+    return out
+
+
 # ----------------------------------------------------------------------------- remote boards
 def jobicy(cfg, today):
     out = []
@@ -380,6 +402,7 @@ def terac(cfg, today):
 ALL = {
     "jobs.ge": jobs_ge,
     "hr.ge": hr_ge,
+    "HR Space": hr_space,
     "Jobicy": jobicy,
     "Remote OK": remote_ok,
     "Remotive": remotive,

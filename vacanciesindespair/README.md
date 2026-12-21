@@ -10,6 +10,7 @@ after that only vacancies that were not sent before.
 |---|---|---|
 | jobs.ge | Georgia | search results pages |
 | hr.ge | Georgia | search results pages |
+| hrspace.ge (HR Space, recruitment agency) | Georgia | public feed of its vacancy list |
 | Jobicy | remote | public API |
 | Remote OK | remote | public API |
 | Remotive | remote | public API |
@@ -22,7 +23,7 @@ after that only vacancies that were not sent before.
 | Terac | remote paid gigs (interviews, surveys, AI-training projects) | public opportunities page |
 | Landing.jobs | remote roles only | switched off: refuses requests from GitHub's servers |
 | EU Remote Jobs | remote, Europe | switched off: site refuses automated requests |
-| 33 company career pages (Ruby Labs, Camunda, Preply, GitLab, Canonical, Wolt and others) | remote roles only | public feeds of their hiring systems (Ashby, Greenhouse, Lever); list in `config.json` → `company_boards` |
+| 83 company career pages (Ruby Labs, Camunda, Preply, GitLab, Canonical, Wolt, Supabase, Zapier, Mozilla and others) | remote roles only | public feeds of their hiring systems (Ashby, Greenhouse, Lever); list in `config.json` → `company_boards` |
 | LinkedIn | any | LinkedIn's own job-alert emails (see below) |
 
 Remote roles are kept only when the posting says it is open worldwide, to EMEA, to Europe, or to Georgia (the country).
