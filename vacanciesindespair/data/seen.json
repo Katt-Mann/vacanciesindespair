@@ -1,7 +1,8 @@
 {
  "backfill_done": true,
  "fails": {
-  "HR Space": 1
+  "HR Space": 2,
+  "Jobspresso": 1
  },
  "keys": {
   "1036 growth lead|solutions": "2026-12-12",
@@ -145,7 +146,7 @@
   "ფინანსური რისკების ანალიტიკოსი|hash": "2026-12-09",
   "შემოსავლების მონაცემთა ანალიტიკოსი|epam": "2026-12-09"
  },
- "last_run": "2026-12-23T12:10:11+00:00",
+ "last_run": "2026-12-23T13:34:58+00:00",
  "seen": {
   "Himalayas:https://himalayas.app/companies/b5-recruiting/jobs/mid-level-data-analytics-cloud-engineer-platform-analytics-and-reporting": "2026-12-23",
   "Himalayas:https://himalayas.app/companies/bonapolia/jobs/senior-powerbi-engineer-analytics-engineer": "2026-12-12",
