@@ -16,7 +16,10 @@
     "ანალიტიკ(ის|ური|ა)",
     "მონაცემთა\\s+(ანალი|სპეციალ|მართვ)",
     "რეპორტინგ",
-    "ბიზნეს\\s*ინტელექტ"
+    "ბიზნეს\\s*ინტელექტ",
+    "\\b(category|merchandising|loyalty|retention|lifecycle|conversion|cro|kpi|mis|planning|demand|market research|marketing research|consumer insights|commercial insights)\\s+analyst",
+    "\\b(dashboard|kpi|reporting|insights)\\s+(developer|specialist|manager|lead|analyst)",
+    "\\b(decision|commercial|customer|marketing|product|growth)\\s+(science|insights)\\b"
   ],
   "title_exclude": [
     "\\b(intern|internship|trainee|junior|jr\\.?|entry[- ]level|graduate|student)\\b",
