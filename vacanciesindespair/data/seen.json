@@ -71,7 +71,9 @@
   "senior data analyst|thompson": "2026-12-15",
   "senior data product analyst|fproof": "2026-12-15",
   "senior data scientist analytics dbt|proxify": "2026-12-10",
+  "senior dbt developer analytics engineer|proxify": "2026-12-30",
   "senior manager growth marketing strategy analytics|reddit": "2026-12-09",
+  "senior microsoft power bi developer|proxify": "2026-12-30",
   "senior ms power bi developer|proxify": "2026-12-09",
   "senior powerbi engineer analytics engineer|bonapolia": "2026-12-12",
   "senior product analyst|nebius": "2026-12-26",
@@ -92,6 +94,7 @@
   "ბიზნეს ანალიტიკოსი|zexter": "2026-12-15",
   "ბიუჯეტირებისა და რეპორტინგის უფროსი ანალიტიკოსი|ჯიაიჯი": "2026-12-09",
   "გაყიდვების კოორდინატორი ანალიტიკოსი|pepsico": "2026-12-09",
+  "ზრდისა და მარკეტინგის ანალიტიკის მენეჯერი|hash": "2026-12-30",
   "კომერციული და ფინანსური ანალიტიკოსი უძრავი ქონება|york": "2026-12-09",
   "კორპორატიული რეპორტინგის მენეჯერი|ლაქტალის": "2026-12-09",
   "კორპორატიული რეპორტინგის მენეჯერი|სანტე": "2026-12-09",
@@ -153,7 +156,7 @@
   "ხელოვნური ინტელექტისა და ანგარიშგების მენეჯერი|ინვესთმენთს": "2026-12-29",
   "ხელოვნური ინტელექტისა და ანგარიშგების მენეჯერი|ქისთოუნ": "2026-12-29"
  },
- "last_run": "2026-12-29T21:48:38+00:00",
+ "last_run": "2026-12-30T12:43:34+00:00",
  "seen": {
   "Himalayas:https://himalayas.app/companies/b5-recruiting/jobs/mid-level-data-analytics-cloud-engineer-platform-analytics-and-reporting": "2026-12-23",
   "Himalayas:https://himalayas.app/companies/bonapolia/jobs/senior-powerbi-engineer-analytics-engineer": "2026-12-12",
@@ -200,6 +203,8 @@
   "Terac:IgIwGVu5iA-B2I9z": "2026-12-17",
   "Terac:_0ttA0w2-U_TIRVR": "2026-12-17",
   "We Work Remotely:https://weworkremotely.com/remote-jobs/coinbase-data-analytics-engineer?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs": "2026-12-09",
+  "We Work Remotely:https://weworkremotely.com/remote-jobs/proxify-ab-senior-dbt-developer-analytics-engineer-2?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs": "2026-12-30",
+  "We Work Remotely:https://weworkremotely.com/remote-jobs/proxify-ab-senior-microsoft-power-bi-developer-7?utm_source=rss&utm_medium=feed&utm_campaign=all-other-remote-jobs": "2026-12-30",
   "We Work Remotely:https://weworkremotely.com/remote-jobs/reddit-senior-manager-growth-marketing-strategy-analytics?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs": "2026-12-09",
   "Working Nomads:https://www.workingnomads.com/job/go/2007948/": "2026-12-09",
   "Working Nomads:https://www.workingnomads.com/job/go/2049641/": "2026-12-09",
@@ -255,6 +260,7 @@
   "jobs.ge:776103": "2026-12-23",
   "jobs.ge:776402": "2026-12-25",
   "jobs.ge:776794": "2026-12-29",
-  "jobs.ge:776815": "2026-12-29"
+  "jobs.ge:776815": "2026-12-29",
+  "jobs.ge:776884": "2026-12-30"
  }
 }
